@@ -133,7 +133,15 @@ const internshipImageInputRef = useRef(null);
 
       letterTab?.close();
 
-      alert("Unable to open the internship letter. Please try again.");
+      // The server explains why (e.g. consent letter not uploaded)
+      let message = "Unable to open the internship letter. Please try again.";
+      try {
+        const text = await err.response?.data?.text?.();
+        message = JSON.parse(text).error || message;
+      } catch {
+        // keep the default message
+      }
+      alert(message);
     }
   };
 
@@ -142,6 +150,13 @@ const internshipImageInputRef = useRef(null);
   // ---------------------------------------------------------
 
   const [downloadingUndertaking, setDownloadingUndertaking] = useState(false);
+
+  // The internship letter is given only after the parent consent letter is uploaded
+  const hasConsent = (application) =>
+    Boolean(
+      application?.parentConsentLetter?.submitted &&
+        application?.parentConsentLetter?.imageUrl
+    );
 
   // Read-only view of everything the student submitted
   const [viewingApplication, setViewingApplication] = useState(false);
@@ -739,6 +754,11 @@ const handleUploadInternshipImage = async () => {
                       <p className="rounded-xl bg-violet-50 px-4 py-3 text-center text-sm font-medium text-violet-700">
                         🎓 College project — no internship letter is needed
                       </p>
+                    ) : app.principal?.status === "approved" && !hasConsent(app) ? (
+                      <p className="rounded-xl bg-amber-50 px-4 py-3 text-center text-sm font-medium text-amber-800">
+                        ⚠️ You have not uploaded the parent consent letter. Upload it below to get
+                        your internship letter.
+                      </p>
                     ) : app.principal?.status === "approved" ? (
                       <button
                         type="button"
@@ -870,6 +890,13 @@ const handleUploadInternshipImage = async () => {
 
                             <span className="text-xs font-semibold text-violet-600 whitespace-nowrap">
                               Not needed (project)
+                            </span>
+
+                          ) : app.principal?.status === "approved" &&
+                            !hasConsent(app) ? (
+
+                            <span className="block max-w-[180px] text-xs font-semibold text-amber-700">
+                              ⚠️ Upload the parent consent letter to get the internship letter
                             </span>
 
                           ) : app.principal?.status ===

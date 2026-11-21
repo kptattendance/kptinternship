@@ -91,6 +91,13 @@ export const generateInternshipLetter = async (req, res) => {
       return res.status(403).json({ error: "Principal approval required" });
     }
 
+    // ✅ The letter is issued only after the signed parent consent letter is uploaded
+    if (!app.parentConsentLetter?.submitted || !app.parentConsentLetter?.imageUrl) {
+      return res.status(403).json({
+        error: "You have not uploaded the parent consent letter. Please upload it to get your internship letter.",
+      });
+    }
+
     const [[logo3, logo4, logo5], studentPhoto] = await Promise.all([
       getLogos(),
       fetchPhoto(app.image),

@@ -192,6 +192,10 @@ export const reviewApplication = async (req, res) => {
 // Which applications each role may approve in bulk: the previous stage must be
 // approved and the role's own stage still pending (same rules as one by one)
 const BULK_APPROVE_RULES = {
+  cohortOwner: (department) => ({
+    department,
+    "cohortOwner.status": "pending",
+  }),
   hod: (department) => ({
     department,
     "cohortOwner.status": "approved",
@@ -209,6 +213,14 @@ const BULK_APPROVE_RULES = {
 
 const MAX_BULK_APPROVE = 500;
 
+// Cohort owners of these departments may also approve in bulk.
+// Set BULK_APPROVE_COHORT_DEPARTMENTS=cs,ec in the backend .env to add more.
+const bulkCohortDepartments = () =>
+  (process.env.BULK_APPROVE_COHORT_DEPARTMENTS || "cs")
+    .split(",")
+    .map((d) => d.trim().toLowerCase())
+    .filter(Boolean);
+
 /**
  * Approve many applications at once (HOD, placement, principal)
  * PUT /api/reviewers/bulk-approve
@@ -224,10 +236,17 @@ export const bulkApproveApplications = async (req, res) => {
       return res.status(403).json({ success: false, message: "Not authorized" });
     }
 
-    if (role === "hod" && !req.userDepartment) {
+    if (["hod", "cohortOwner"].includes(role) && !req.userDepartment) {
       return res
         .status(400)
         .json({ success: false, message: "No department assigned" });
+    }
+
+    if (role === "cohortOwner" && !bulkCohortDepartments().includes(req.userDepartment)) {
+      return res.status(403).json({
+        success: false,
+        message: "Bulk approval is not enabled for your department.",
+      });
     }
 
     if (!Array.isArray(applicationIds) || applicationIds.length === 0) {

@@ -22,7 +22,7 @@ router.get("/list", requireReviewer, getPendingForReviewer); // list pending for
 router.put("/:id/review", requireReviewer, reviewApplication); // approve/reject
 router.put(
   "/bulk-approve",
-  requireRole(["hod", "placement", "principal"]),
+  requireRole(["cohortOwner", "hod", "placement", "principal"]),
   bulkApproveApplications
 ); // select many → approve
 router.get(

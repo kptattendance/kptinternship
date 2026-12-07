@@ -127,7 +127,10 @@ export default function ReviewList() {
     );
 
   // ---------- Bulk approve (HOD, placement, principal) ----------
-  const canBulkApprove = ["hod", "placement", "principal"].includes(role);
+  // Cohort owners get bulk approve only for the departments enabled on the server (CS)
+  const canBulkApprove =
+    ["hod", "placement", "principal"].includes(role) ||
+    (role === "cohortOwner" && department?.toLowerCase() === "cs");
   const [selectedIds, setSelectedIds] = useState([]);
   const [bulkComment, setBulkComment] = useState("");
   const [bulkApproving, setBulkApproving] = useState(false);

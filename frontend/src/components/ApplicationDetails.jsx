@@ -108,7 +108,8 @@ export default function ApplicationDetails({ app }) {
             ["Job Opportunity", app.jobOpportunity],
             ["Stipend", app.stipendAmount ? `₹${app.stipendAmount}` : "-"],
             ["Placed Company", app.PlacedCompany],
-            ["Job Package", app.jobPackage],
+            ["Job Location", app.placedLocation],
+            ["Salary Package", app.jobPackage],
           ]}
         />
       </div>

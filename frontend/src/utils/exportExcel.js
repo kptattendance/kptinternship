@@ -26,6 +26,9 @@ const toRow = (app) => ({
   "Start Date": formatDate(app.startDate),
   "End Date": formatDate(app.endDate),
   "Working Hours": app.workingHours ?? "-",
+  "Placed Company": app.PlacedCompany || "-",
+  "Job Location": app.placedLocation || "-",
+  "Salary Package": app.jobPackage || "-",
 
   "Month 1": app.attendance?.month1 ?? 0,
   "Month 2": app.attendance?.month2 ?? 0,

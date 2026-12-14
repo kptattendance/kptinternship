@@ -437,6 +437,66 @@ export const updateMyPhoto = async (req, res) => {
   }
 };
 
+// Placement details a student may change at any time (company, place, salary)
+const PLACEMENT_FIELDS = {
+  PlacedCompany: 120,
+  placedLocation: 120,
+  jobPackage: 60,
+};
+
+/**
+ * Student updates their placement details — allowed at any time, because
+ * students keep attending interviews and may get a better offer.
+ * Nothing else in the application can be changed here.
+ */
+export const updateMyPlacement = async (req, res) => {
+  try {
+    const updates = {};
+
+    for (const [field, maxLength] of Object.entries(PLACEMENT_FIELDS)) {
+      const value = req.body?.[field];
+      if (value === undefined) continue;
+
+      if (typeof value !== "string" || value.trim().length > maxLength) {
+        return res.status(400).json({
+          success: false,
+          message: `Please enter a valid value (up to ${maxLength} characters).`,
+        });
+      }
+      updates[field] = value.trim();
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Nothing to update." });
+    }
+
+    const application = await Application.findOneAndUpdate(
+      { studentId: req.userId },
+      { $set: { ...updates, placementUpdatedAt: new Date() } },
+      { new: true }
+    );
+
+    if (!application) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Internship application not found." });
+    }
+
+    return res.json({
+      success: true,
+      message: "Placement details saved.",
+      data: application,
+    });
+  } catch (err) {
+    console.error("❌ Placement update error:", err);
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to save placement details." });
+  }
+};
+
 /**
  * Student edits their application — only after the placement officer
  * allowed it. Editing is locked again once saved.

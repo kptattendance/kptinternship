@@ -31,6 +31,7 @@ const lazyPage = (importer) =>
 const Dashboard = lazyPage(() => import("./pages/students/Dashboard"));
 const InternshipApplicationForm = lazyPage(() => import("./pages/students/InternshipApplicationForm"));
 const InternshipApplicationStatus = lazyPage(() => import("./pages/students/InternshipApplicationStatus"));
+const MyPlacement = lazyPage(() => import("./pages/students/MyPlacement"));
 const Review = lazyPage(() => import("./pages/reviewers/Review"));
 const AddStaff = lazyPage(() => import("./pages/hod/AddStaff"));
 const StaffList = lazyPage(() => import("./pages/hod/StaffList"));
@@ -172,6 +173,7 @@ export default function App() {
           path="/internship-application-status"
           element={<InternshipApplicationStatus />}
         />
+        <Route path="/my-placement" element={<MyPlacement />} />
       </Routes>
       </Suspense>
     </>

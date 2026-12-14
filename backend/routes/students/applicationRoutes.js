@@ -11,6 +11,7 @@ import {
   bulkDeleteApplications,
   getMyApplications,
   updateMyPhoto,
+  updateMyPlacement,
   updateMyApplication,
   setEditPermission,
   uploadParentConsentLetter,
@@ -79,6 +80,9 @@ router.delete("/deleteApplication/:id", requireStaff, deleteApplication);
 
 // Get logged-in student's applications
 router.get("/myApplications", requireAuthMiddleware, getMyApplications);
+
+// Student updates only their placement details (any time)
+router.put("/myApplications/placement", requireAuthMiddleware, updateMyPlacement);
 
 // Student changes only their photo (any time)
 router.put(

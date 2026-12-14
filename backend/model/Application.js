@@ -240,6 +240,18 @@ const applicationSchema = new mongoose.Schema(
       comment: "Details about the job offer or salary package",
     },
 
+    // Placement details: the student can keep these up to date at any time
+    placedLocation: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    placementUpdatedAt: {
+      type: Date,
+      default: null,
+    },
+
     dateOfApplication: {
       type: Date,
       default: Date.now,

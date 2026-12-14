@@ -14,6 +14,8 @@ export default function StudentNavbar() {
     { name: "My Profile", path: "/dashboard" },
     ...(loading || hasApplication ? [] : [APPLY_TAB]),
     { name: "Application Status", path: "/internship-application-status" },
+    // Placement details stay editable, so they get their own tab
+    ...(hasApplication ? [{ name: "My Placement", path: "/my-placement" }] : []),
   ];
 
   return <AppNavbar tabs={tabs} actions={<UserButton afterSignOutUrl="/" />} />;

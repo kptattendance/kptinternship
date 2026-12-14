@@ -1,6 +1,7 @@
 // backend/controllers/applicationController.js
 import mongoose from "mongoose";
 import Application from "../../model/Application.js";
+import { withStudentEmails } from "../students/applicationController.js";
 
 // The Principal has asked the Placement Cell to approve on his behalf, so a
 // placement approval also counts as the Principal's approval.
@@ -66,7 +67,7 @@ export const getPendingForReviewer = async (req, res) => {
     }
 
     const apps = await Application.find(filter).sort({ createdAt: -1 }).lean();
-    return res.json({ success: true, data: apps });
+    return res.json({ success: true, data: await withStudentEmails(apps) });
   } catch (err) {
     console.error("Error in getPendingForReviewer:", err);
     return res.status(500).json({ success: false, message: err.message });

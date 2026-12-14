@@ -1,6 +1,8 @@
 // backend/controllers/applicationController.js
 import mongoose from "mongoose";
 import Application from "../../model/Application.js";
+import User from "../../model/User.js";
+import { getClerkProfile } from "../../middlewares/authMiddleware.js";
 import cloudinary, { destroyImages } from "../../config/cloudinary.js";
 import {
   applicationScope,
@@ -136,6 +138,25 @@ const applicationImageIds = (application) => [
     publicIdFromUrl(application.internshipImage?.imageUrl),
 ];
 
+/**
+ * Adds studentEmail to applications that were submitted before the email was
+ * saved, using one lookup for the whole list (never one query per student).
+ * Accepts Mongoose documents or plain objects; returns plain objects.
+ */
+export const withStudentEmails = async (applications) => {
+  const plain = applications.map((app) => (app.toObject ? app.toObject() : app));
+  const missing = [...new Set(plain.filter((a) => !a.studentEmail).map((a) => a.studentId))];
+
+  if (missing.length === 0) return plain;
+
+  const users = await User.find({ clerkUserId: { $in: missing } }, "clerkUserId email").lean();
+  const emailById = new Map(users.map((u) => [u.clerkUserId, u.email]));
+
+  return plain.map((a) =>
+    a.studentEmail ? a : { ...a, studentEmail: emailById.get(a.studentId) || "" }
+  );
+};
+
 const validObjectIds = (ids) =>
   Array.isArray(ids)
     ? ids.filter((id) => mongoose.isValidObjectId(id))
@@ -161,9 +182,13 @@ export const createApplication = async (req, res) => {
 
     // multer-storage-cloudinary has already uploaded the image:
     // req.file.path = Cloudinary URL, req.file.filename = public ID
+    // Email of the login the student applied from
+    const { email: studentEmail } = await getClerkProfile(studentId).catch(() => ({}));
+
     const application = new Application({
       ...pickEditableFields(req.body),
       studentId,
+      studentEmail: studentEmail || "",
       image: req.file?.path || "",
       imagePublicId: req.file?.filename || "",
     });
@@ -221,7 +246,7 @@ export const getApplications = async (req, res) => {
     }
 
     const apps = await Application.find(scope).sort({ createdAt: -1 });
-    res.json(apps);
+    res.json(await withStudentEmails(apps));
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -245,9 +270,10 @@ export const getApplicationById = async (req, res) => {
         .json({ success: false, error: "Application not found" });
     }
 
+    const [withEmail] = await withStudentEmails([app]);
     res.json({
       success: true,
-      data: app,
+      data: withEmail,
     });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -497,7 +523,9 @@ export const setEditPermission = async (req, res) => {
 export const getMyApplications = async (req, res) => {
   try {
     const studentId = req.userId; // Clerk provides this
-    const apps = await Application.find({ studentId }).sort({ createdAt: -1 });
+    const apps = await withStudentEmails(
+      await Application.find({ studentId }).sort({ createdAt: -1 })
+    );
 
     return res.json({
       success: true,

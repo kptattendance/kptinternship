@@ -40,6 +40,14 @@ export default function ApplicationDetails({ app }) {
             {app.regNumber}
           </p>
           <p className="text-sm text-slate-600">📞 {app.phoneNumber || "-"}</p>
+          {app.studentEmail && (
+            <p className="text-sm break-all text-slate-600">
+              ✉️{" "}
+              <a href={`mailto:${app.studentEmail}`} className="hover:text-indigo-700 hover:underline">
+                {app.studentEmail}
+              </a>
+            </p>
+          )}
           {app.editAllowed && (
             <span className="badge badge-amber mt-1">✏️ Student can edit this application</span>
           )}

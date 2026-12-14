@@ -18,6 +18,14 @@ const applicationSchema = new mongoose.Schema(
       trim: true,
     },
 
+    // Email of the student's login account (the one they applied from)
+    studentEmail: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: "",
+    },
+
     name: {
       type: String,
       required: [true, "Name is required"],

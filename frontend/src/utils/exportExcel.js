@@ -17,6 +17,7 @@ const toRow = (app) => ({
   "Reg Number": app.regNumber,
   Name: app.name,
   Phone: app.phoneNumber,
+  "Student Email": app.studentEmail || "-",
   Department: app.department?.toUpperCase(),
   Type: app.internhsipType || "-",
   Company: app.companyName,
